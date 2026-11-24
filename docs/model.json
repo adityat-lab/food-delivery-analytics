@@ -1,0 +1,149 @@
+{
+ "intercept": 50.837,
+ "num": {
+  "distance_km": {
+   "coef": 0.3643,
+   "mean": 9.742,
+   "min": 1.47,
+   "max": 20.97
+  },
+  "prep_time_min": {
+   "coef": 0.0017,
+   "mean": 9.975,
+   "min": 5.0,
+   "max": 15.0
+  },
+  "multiple_deliveries": {
+   "coef": 2.933,
+   "mean": 0.733,
+   "min": 0.0,
+   "max": 3.0
+  },
+  "rider_rating": {
+   "coef": -7.4196,
+   "mean": 4.633,
+   "min": 2.5,
+   "max": 5.0
+  },
+  "rider_age": {
+   "coef": 0.3794,
+   "mean": 29.597,
+   "min": 20.0,
+   "max": 39.0
+  },
+  "vehicle_condition": {
+   "coef": -2.1547,
+   "mean": 0.996,
+   "min": 0.0,
+   "max": 2.0
+  }
+ },
+ "cat": {
+  "traffic": {
+   "levels": {
+    "High": 0.0,
+    "Jam": 1.363,
+    "Low": -5.891,
+    "Medium": -1.459
+   },
+   "default": "Low"
+  },
+  "weather": {
+   "levels": {
+    "Cloudy": 0.0,
+    "Fog": 0.047,
+    "Sandstorms": -2.835,
+    "Stormy": -2.837,
+    "Sunny": -6.135,
+    "Windy": -2.689
+   },
+   "default": "Fog"
+  },
+  "vehicle_type": {
+   "levels": {
+    "Electric_Scooter": 0.0,
+    "Motorcycle": -0.484,
+    "Scooter": -1.0
+   },
+   "default": "Motorcycle"
+  },
+  "festival": {
+   "levels": {
+    "No": 0.0,
+    "Yes": 9.416
+   },
+   "default": "No"
+  },
+  "order_type": {
+   "levels": {
+    "Buffet": 0.0,
+    "Drinks": 0.02,
+    "Meal": 0.054,
+    "Snack": 0.052
+   },
+   "default": "Snack"
+  },
+  "city": {
+   "levels": {
+    "Metropolitian": 0.0,
+    "Semi-Urban": 10.279,
+    "Urban": -1.919
+   },
+   "default": "Metropolitian"
+  },
+  "hour_bucket": {
+   "levels": {
+    "Afternoon": 0.0,
+    "Dinner": 0.073,
+    "Lunch": 1.302,
+    "Morning": 1.294,
+    "Night": -0.054
+   },
+   "default": "Dinner"
+  }
+ },
+ "mae": 4.63,
+ "r2": 0.615,
+ "n": 39105,
+ "avg_time": 26.5,
+ "by_traffic": {
+  "High": 27.3,
+  "Jam": 31.3,
+  "Low": 21.4,
+  "Medium": 26.9
+ },
+ "by_weather": {
+  "Cloudy": 29.1,
+  "Fog": 29.1,
+  "Sandstorms": 26.1,
+  "Stormy": 26.1,
+  "Sunny": 22.1,
+  "Windy": 26.3
+ },
+ "hourly": [
+  379,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1610,
+  1716,
+  1750,
+  1749,
+  804,
+  699,
+  703,
+  776,
+  625,
+  3844,
+  4023,
+  4156,
+  4091,
+  4211,
+  4018,
+  3951
+ ]
+}
