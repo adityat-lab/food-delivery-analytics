@@ -91,8 +91,9 @@ footer{color:var(--mute);font-size:13px;margin-top:14px}
 
   <div class="card">
     <div class="route" id="route" aria-hidden="true"><span class="end" style="left:0">🍽️</span><span class="end" style="right:0">🏠</span><div class="road"></div><span class="rider">🛵</span></div>
-    <div class="big"><span id="mins">0</span><small>min</small></div>
+    <div class="big"><span id="mins">0</span><small>min to your door</small></div>
     <div class="eta" id="eta"></div>
+    <p class="note" id="split" style="margin:0 0 2px;font-weight:600"></p>
     <p class="note" id="vs" aria-live="polite"></p>
     <p class="note" id="err"></p>
     <h2 style="margin-top:14px">What changed the time?</h2>
@@ -111,7 +112,7 @@ footer{color:var(--mute);font-size:13px;margin-top:14px}
 <script>
 const $=s=>document.querySelector(s);
 const DEMO={intercept:9,mae:null,r2:null,n:null,avg_time:24,
- num:{distance_km:{coef:2.2,mean:8},prep_time_min:{coef:.35,mean:10},multiple_deliveries:{coef:3.5,mean:1},rider_rating:{coef:-3,mean:4.6}},
+ num:{distance_km:{coef:2.2,mean:8},prep_time_min:{coef:0,mean:10},multiple_deliveries:{coef:3.5,mean:1},rider_rating:{coef:-3,mean:4.6}},
  cat:{traffic:{levels:{Low:0,Medium:3,High:6,Jam:10},default:"Medium"},
   weather:{levels:{Sunny:0,Windy:1,Cloudy:2,Stormy:4,Sandstorms:4,Fog:5},default:"Sunny"},
   vehicle_type:{levels:{Motorcycle:0,Scooter:.8,Electric_Scooter:1.5,Bicycle:4},default:"Motorcycle"},
@@ -126,11 +127,12 @@ const bucket=h=>h<=5||h===23?"Night":h<=10?"Morning":h<=14?"Lunch":h<=18?"Aftern
 const clock=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60);return (h%12||12)+":"+String(m%60).padStart(2,"0")+" "+(h<12?"AM":"PM")};
 const lv=(k,v)=>{const c=M.cat[k];return c&&v in c.levels?v:c?c.default:null};
 
+const isSep=()=>{const p=M.num.prep_time_min;return !!p&&p.coef<.5};
 function factors(){
   const f=[],n=M.num,c=M.cat;
   const num=(k,v)=>{if(n[k])f.push({k,val:n[k].coef*v,base:n[k].coef*n[k].mean})};
   const cat=(k,v)=>{if(c[k]){const e=c[k].levels;f.push({k,val:e[lv(k,v)],base:e[c[k].default]})}};
-  num("distance_km",S.dist);num("prep_time_min",S.prep);num("multiple_deliveries",S.multi);
+  num("distance_km",S.dist);if(isSep())f.push({k:"prep_time_min",val:S.prep,base:M.num.prep_time_min.mean});else num("prep_time_min",S.prep);num("multiple_deliveries",S.multi);
   cat("traffic",S.traffic);cat("weather",S.weather);cat("vehicle_type",S.vehicle);cat("festival",S.fest?"Yes":"No");cat("hour_bucket",bucket(S.hour));
   return f}
 function rest(){let r=M.intercept;const used=["distance_km","prep_time_min","multiple_deliveries"],usedC=["traffic","weather","vehicle_type","festival","hour_bucket"];
@@ -143,10 +145,10 @@ function render(){
   $("#dv").textContent=S.dist+" km";$("#pv").textContent=S.prep+" min";$("#hv").textContent=clock(S.hour*60);$("#mv").textContent=S.multi;
   tw($("#mins"),tot,v=>Math.round(v));
   $("#eta").textContent="Ordered "+clock(S.hour*60)+", arrives about "+clock(S.hour*60+tot);
+  $("#split").textContent=isSep()?`\u{1F373} Kitchen ${S.prep} min + \u{1F6F5} Ride ${Math.round(tot-S.prep)} min`:"";
   $("#vs").innerHTML=Math.abs(d)<.5?"About the same as a typical order.":`<span class="${d>0?"up":"dn"}">${d>0?"+":"−"}${Math.abs(d).toFixed(1)} min</span> compared with a typical order (${Math.round(typ)} min).`;
-  $("#err").textContent=M.mae?`On held-out orders the model was off by ${M.mae} min on average.`:"";
-  const pc=M.num.prep_time_min,span=(+$("#prep").max)-(+$("#prep").min),flat=!pc||Math.abs(pc.coef*span)<1;
-  $("#pn").textContent=flat?"In your data, prep time barely changes delivery time, so this slider has almost no effect.":"";$("#prep").style.opacity=flat?.45:1;
+  $("#err").textContent=M.mae?`On held-out orders the ${isSep()?"ride-time ":""}model was off by ${M.mae} min on average.`:"";
+  $("#pn").textContent=isSep()?"Added on top of the ride time. In your data the ride itself does not depend on kitchen time.":"";$("#prep").style.opacity=1;
   $("#route").style.setProperty("--dur",Math.max(2.5,Math.min(9,tot/6))+"s");
   const rows=f.map(x=>({...x,d:x.val-x.base})).filter(x=>Math.abs(x.d)>=.05).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)),mx=Math.max(1,...rows.map(x=>Math.abs(x.d)));
   $("#fx").innerHTML=rows.length?rows.map(x=>`<div class="row"><span>${FIX[x.k]}</span><div class="axis"><div class="fb" style="background:${x.d>0?"var(--hot)":"var(--cool)"};${x.d>0?"left:50%":"right:50%"};width:${Math.abs(x.d)/mx*50}%"></div></div><span class="vals ${x.d>0?"up":"dn"}">${x.d>0?"+":"−"}${Math.abs(x.d).toFixed(1)}</span></div>`).join(""):'<p class="note">Everything matches a typical order. Change something above.</p>';
