@@ -22,7 +22,7 @@ NUM = ["rider_age", "rider_rating", "distance_km", "order_hour", "vehicle_condit
        "multiple_deliveries", "prep_time_min"]
 CAT = ["weather", "traffic", "order_type", "vehicle_type", "city", "festival"]
 TARGET = "delivery_time_min"
-N_ITER = 15   # number of random parameter combinations to try per model
+N_ITER = 5    # enough comparisons without making the dashboard build excessive
 CV = 3        # cross-validation folds
 
 df = pd.read_csv("data/processed/clean.csv")
@@ -41,13 +41,13 @@ def make_pipe(model, scale=False):
 experiments = {
     "Linear Regression": (make_pipe(LinearRegression(), scale=True), None),
     "Random Forest": (
-        make_pipe(RandomForestRegressor(random_state=42, n_jobs=-1)),
+        make_pipe(RandomForestRegressor(random_state=42, n_jobs=1)),
         {"model__n_estimators": [100, 200, 300],
          "model__max_depth": [None, 10, 20],
          "model__min_samples_leaf": [1, 2, 5]},
     ),
     "XGBoost": (
-        make_pipe(XGBRegressor(tree_method="hist", random_state=42, n_jobs=-1)),
+        make_pipe(XGBRegressor(tree_method="hist", random_state=42, n_jobs=1)),
         {"model__n_estimators": [200, 400, 600],
          "model__max_depth": [3, 5, 7],
          "model__learning_rate": [0.03, 0.05, 0.1],
@@ -55,7 +55,7 @@ experiments = {
          "model__colsample_bytree": [0.7, 0.85, 1.0]},
     ),
     "LightGBM": (
-        make_pipe(LGBMRegressor(random_state=42, n_jobs=-1, verbose=-1)),
+        make_pipe(LGBMRegressor(random_state=42, n_jobs=1, verbose=-1)),
         {"model__n_estimators": [200, 400, 600],
          "model__num_leaves": [15, 31, 63],
          "model__learning_rate": [0.03, 0.05, 0.1],
@@ -70,7 +70,7 @@ for name, (pipe, grid) in experiments.items():
     if grid:
         search = RandomizedSearchCV(pipe, grid, n_iter=N_ITER, cv=CV,
                                     scoring="neg_mean_absolute_error",
-                                    random_state=42, n_jobs=-1)
+                                    random_state=42, n_jobs=1)
         search.fit(X_train, y_train)
         model, params = search.best_estimator_, search.best_params_
     else:

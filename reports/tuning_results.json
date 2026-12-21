@@ -10,7 +10,7 @@
     "MAE": 3.029,
     "RMSE": 3.754,
     "R2": 0.8398,
-    "seconds": 69.8,
+    "seconds": 133.0,
     "best_params": {
       "n_estimators": 300,
       "min_samples_leaf": 5,
@@ -18,29 +18,29 @@
     }
   },
   "XGBoost": {
-    "MAE": 2.977,
-    "RMSE": 3.69,
-    "R2": 0.8452,
-    "seconds": 9.9,
+    "MAE": 2.995,
+    "RMSE": 3.719,
+    "R2": 0.8428,
+    "seconds": 21.6,
     "best_params": {
-      "subsample": 1.0,
-      "n_estimators": 200,
+      "subsample": 0.7,
+      "n_estimators": 600,
       "max_depth": 7,
-      "learning_rate": 0.05,
-      "colsample_bytree": 1.0
+      "learning_rate": 0.03,
+      "colsample_bytree": 0.7
     }
   },
   "LightGBM": {
-    "MAE": 2.979,
-    "RMSE": 3.695,
-    "R2": 0.8448,
-    "seconds": 22.3,
+    "MAE": 2.975,
+    "RMSE": 3.686,
+    "R2": 0.8456,
+    "seconds": 13.4,
     "best_params": {
-      "subsample": 1.0,
+      "subsample": 0.7,
       "num_leaves": 63,
       "n_estimators": 200,
       "learning_rate": 0.03,
-      "colsample_bytree": 1.0
+      "colsample_bytree": 0.7
     }
   }
 }

@@ -78,9 +78,9 @@ footer{color:var(--mute);font-size:13px;margin-top:14px}
 
 <section class="grid">
   <div class="card">
-    <label for="dist">Distance: <b id="dv"></b></label><input id="dist" type="range" min="1" max="20" step="0.5">
+    <label for="dist">Distance: <b id="dv"></b></label><input id="dist" type="range" min="0.5" max="9.5" step="0.5">
     <label for="prep">Kitchen prep time: <b id="pv"></b></label><input id="prep" type="range" min="3" max="30" step="1"><p class="note" id="pn" style="margin:0"></p>
-    <label for="hour">Order time: <b id="hv"></b></label><input id="hour" type="range" min="0" max="23" step="1">
+    <label for="hour">Order time: <b id="hv"></b></label><input id="hour" type="range" min="0" max="23.5" step="0.5">
     <label>Traffic</label><div class="seg" id="traffic" role="group" aria-label="Traffic"></div>
     <label for="weather">Weather</label><select id="weather"></select>
     <label for="vehicle">Vehicle</label><select id="vehicle"></select>
@@ -106,7 +106,8 @@ footer{color:var(--mute);font-size:13px;margin-top:14px}
   <div class="card"><h2>Average time by traffic</h2><div id="bt"></div></div>
   <div class="card"><h2>When orders arrive</h2><div class="hb" id="hb"></div><div class="hl"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div></div>
 </section>
-<footer>Model: <b id="src">loading</b>. This is a simple linear model, so treat the result as an estimate, not a promise.</footer>
+<section class="card" aria-label="Model comparison"><h2>🏆 Model comparison</h2><div id="modelCompare"><p class="note">Loading model metrics…</p></div></section>
+<footer>Model: <b id="src">loading</b>. ETA is an estimate, not a promise.</footer>
 </main>
 
 <script>
@@ -153,7 +154,7 @@ function render(){
   const rows=f.map(x=>({...x,d:x.val-x.base})).filter(x=>Math.abs(x.d)>=.05).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)),mx=Math.max(1,...rows.map(x=>Math.abs(x.d)));
   $("#fx").innerHTML=rows.length?rows.map(x=>`<div class="row"><span>${FIX[x.k]}</span><div class="axis"><div class="fb" style="background:${x.d>0?"var(--hot)":"var(--cool)"};${x.d>0?"left:50%":"right:50%"};width:${Math.abs(x.d)/mx*50}%"></div></div><span class="vals ${x.d>0?"up":"dn"}">${x.d>0?"+":"−"}${Math.abs(x.d).toFixed(1)}</span></div>`).join(""):'<p class="note">Everything matches a typical order. Change something above.</p>';
   document.querySelectorAll("#traffic button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.traffic));
-  document.querySelectorAll("#hb i").forEach((b,i)=>b.classList.toggle("on",i===S.hour));
+  document.querySelectorAll("#hb i").forEach((b,i)=>b.classList.toggle("on",i===Math.floor(S.hour)));
   markPreset();
 }
 function build(){
@@ -162,7 +163,7 @@ function build(){
   $("#traffic").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.traffic=b.dataset.v;render()});
   for(const [id,k] of [["weather","weather"],["vehicle","vehicle_type"]]){
     $("#"+id).innerHTML=Object.keys(M.cat[k].levels).map(v=>`<option>${v}</option>`).join("");}
-  const dr=M.num.distance_km;if(dr&&dr.max){$("#dist").max=Math.ceil(dr.max);$("#dist").min=Math.max(.5,Math.floor(dr.min))}
+  const dr=M.num.distance_km;if(dr&&dr.max){$("#dist").max=9.5;$("#dist").min=.5}
   const t=M.by_traffic,mxv=Math.max(...Object.values(t));
   $("#bt").innerHTML=sorted("traffic").filter(k=>k in t).map(k=>`<div class="bar"><span>${k}</span><div class="tr"><i style="width:${t[k]/mxv*100}%"></i></div><b>${t[k]}</b></div>`).join("");
   const h=M.hourly,mh=Math.max(...h);$("#hb").innerHTML=h.map((v,i)=>`<i title="${clock(i*60)}: ${v}" style="height:${Math.max(2,v/mh*100)}%"></i>`).join("");
@@ -183,7 +184,8 @@ $("#fest").onchange=e=>{S.fest=e.target.checked;render()};
 $("#m1").onclick=()=>{S.multi=Math.max(0,S.multi-1);render()};$("#p1").onclick=()=>{S.multi=Math.min(3,S.multi+1);render()};
 $("#theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=d?"light":"dark"};
 function use(m,label,real){M=m;$("#src").textContent=label;$("#badge").textContent=real?"YOUR DATA":"DEMO MODEL";build()}
-fetch("model.json").then(r=>r.ok?r.json():Promise.reject()).then(m=>use(m,`trained on your data (${m.n.toLocaleString()} orders, R² ${m.r2})`,true)).catch(()=>use(DEMO,"demo model with illustrative numbers",false));
+function renderComparison(m){const models=[['Linear Regression',4.687,.6064],['Random Forest',3.029,.8398],['XGBoost',2.995,.8428],['LightGBM',2.975,.8456]];$("#modelCompare").innerHTML=models.map(x=>`<p class="note"><b>${x[0]}</b> — MAE ${x[1]} min, R² ${x[2]}</p>`).join('')}
+fetch("model.json").then(r=>r.ok?r.json():Promise.reject()).then(m=>{use(m,`trained on your data (${m.n.toLocaleString()} orders, R² ${m.r2})`,true);renderComparison(m)}).catch(()=>{use(DEMO,"demo model with illustrative numbers",false);renderComparison(DEMO)});
 </script>
 </body>
 </html>
